@@ -71,6 +71,9 @@ function umCarrossel(raiz) {
   const fotos = $$('.slide', raiz);
   if (fotos.length < 2) return;
   if (caixaPontos) caixaPontos.hidden = false;
+  const controles = raiz.parentElement.querySelector('[data-slides-controles]');
+  if (controles) controles.hidden = false;
+  const intervalo = Number(raiz.dataset.intervalo) || 5000;
   let atual = 0;
   let parado = false;
   let visivel = true;
@@ -93,15 +96,30 @@ function umCarrossel(raiz) {
       const trocar = () => { mostrar(atual + 1); agendar(); };
       if (proxima.complete) trocar();
       else proxima.addEventListener('load', trocar, { once: true });
-    }, 5000);
+    }, intervalo);
   };
+  // Escolha da pessoa (pontinho, seta ou dedo): mostra o slide e para a troca automática
+  const escolher = (i) => { parado = true; clearTimeout(timer); mostrar(i); };
 
   mostrar(0);
   // A miniatura borrada (fundo da 1ª foto) só serve enquanto ela carrega; depois sai, senão aparece na troca
   const primeira = fotos[0].querySelector('img');
   const semBorrao = () => { fotos[0].style.backgroundImage = 'none'; };
   if (primeira.complete) semBorrao(); else primeira.addEventListener('load', semBorrao, { once: true });
-  pontos.forEach((p, j) => p.addEventListener('click', () => { parado = true; clearTimeout(timer); mostrar(j); }));
+  pontos.forEach((p, j) => p.addEventListener('click', () => escolher(j)));
+  raiz.parentElement.querySelector('[data-slides-ant]')?.addEventListener('click', () => escolher(atual - 1));
+  raiz.parentElement.querySelector('[data-slides-prox]')?.addEventListener('click', () => escolher(atual + 1));
+  // Deslizar o dedo para o lado troca o slide (na vertical a página rola normalmente: CSS touch-action)
+  let toque = null;
+  raiz.addEventListener('pointerdown', (e) => { toque = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY }; }, { passive: true });
+  raiz.addEventListener('pointercancel', () => { toque = null; });
+  raiz.addEventListener('pointerup', (e) => {
+    if (!toque) return;
+    const dx = e.clientX - toque.x;
+    const dy = e.clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) escolher(atual + (dx < 0 ? 1 : -1));
+  }, { passive: true });
   raiz.addEventListener('pointerenter', () => clearTimeout(timer));
   raiz.addEventListener('pointerleave', agendar);
   document.addEventListener('visibilitychange', agendar);

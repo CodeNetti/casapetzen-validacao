@@ -822,7 +822,7 @@
     grid-template-areas:
       "quintal quintal acompanhe"
       "quintal quintal reforco"
-      "terapias equipe acesso";
+      "terapias acesso acesso";
     gap: clamp(0.9rem, 1.6vw, 1.4rem);
   }
   .bloco {
@@ -851,11 +851,51 @@
   .bloco-reforco { grid-area: reforco; }
   .bloco-terapias { grid-area: terapias; background: var(--laranja-claro); }
   .bloco-terapias .bloco-icone { background: var(--papel); }
-  .bloco-equipe { grid-area: equipe; padding: 0; min-height: 280px; align-content: end; color: var(--creme); }
-  .bloco-equipe .foto { position: absolute; inset: 0; z-index: -2; }
-  .bloco-equipe::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 40%, rgb(34 26 20 / 0.85)); }
-  .bloco-equipe blockquote { padding: 1.5rem; font-family: var(--f-titulo); font-style: italic; font-size: 1.15rem; line-height: 1.35; }
-  .bloco-equipe blockquote footer { margin-top: 0.5rem; font-family: var(--f-texto); font-style: normal; font-size: 0.85rem; color: rgb(251 245 236 / 0.8); }
+  /* Bloco principal em carrossel (07/12/2026): os slides ficam empilhados na mesma célula e trocam com fade
+     (JS: umCarrossel). A altura do bloco é a do slide mais alto, então nada pula na troca. */
+  .bloco-carrossel { padding: 0; grid-template-rows: 1fr; align-content: stretch; }
+  .bloco-carrossel::after { content: none; }
+  .bloco-slides { display: grid; touch-action: pan-y pinch-zoom; }
+  .bloco-slides .slide {
+    grid-area: 1 / 1;
+    position: relative; inset: auto;
+    display: grid; align-content: end; gap: 0.75rem;
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+    padding-top: 4.75rem; /* espaço das setas: o texto nunca passa por baixo delas */
+    isolation: isolate;
+    scale: none;
+    visibility: hidden;
+    transition: opacity 0.9s var(--suave), visibility 0s 0.9s;
+  }
+  .bloco-slides .slide.ativo { visibility: visible; transition: opacity 0.9s var(--suave); }
+  .bloco-slides .slide .foto { scale: 1.04; transition: scale 9s linear; }
+  .bloco-slides .slide.ativo .foto { scale: 1; }
+  .bloco-slides .slide::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 35%, rgb(18 39 28 / 0.88)); }
+  .bloco-slides .slide-equipe::after { background: linear-gradient(180deg, transparent 38%, rgb(34 26 20 / 0.88)); }
+  .slide-equipe blockquote { display: grid; gap: 0.9rem; max-width: 30rem; }
+  .slide-equipe blockquote p { font-family: var(--f-titulo); font-style: italic; font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem); line-height: 1.2; color: var(--creme); }
+  .slide-equipe blockquote footer { display: flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; color: rgb(251 245 236 / 0.85); }
+  .slide-equipe blockquote footer .icone { width: 1rem; height: 1rem; color: #F5B83D; }
+  /* Setas e pontinhos: no canto de cima, sobre a foto, para não disputar espaço com o texto */
+  .bloco-controles {
+    position: absolute; top: clamp(0.9rem, 2vw, 1.25rem); right: clamp(0.9rem, 2vw, 1.25rem); z-index: 2;
+    display: flex; align-items: center; gap: 0.15rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: rgb(18 39 28 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .bloco-controles[hidden] { display: none; }
+  .bloco-controles .slides-pontos { margin: 0; gap: 0; }
+  .bloco-controles .slides-pontos button::before { background: rgb(251 245 236 / 0.45); }
+  .bloco-controles .slides-pontos button[aria-current="true"]::before { background: var(--creme); }
+  .seta-slide { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--creme); touch-action: manipulation; }
+  .seta-slide .icone { width: 1.1rem; height: 1.1rem; }
+  @media (hover: hover) {
+    .seta-slide:hover { background: rgb(255 255 255 / 0.15); }
+    .bloco-controles .slides-pontos button:hover::before { background: rgb(251 245 236 / 0.8); }
+  }
   .bloco-acesso { grid-area: acesso; background: var(--mata); color: var(--creme); }
   .bloco-acesso p { color: rgb(251 245 236 / 0.78); }
   .bloco-acesso .bloco-icone { background: rgb(255 255 255 / 0.1); color: var(--laranja); }
@@ -882,17 +922,16 @@
   @media (max-width: 960px) {
     .bento {
       grid-template-columns: 1fr 1fr;
-      grid-template-areas: "quintal quintal" "acompanhe reforco" "terapias equipe" "acesso acesso";
+      grid-template-areas: "quintal quintal" "acompanhe reforco" "terapias acesso";
     }
     .bloco-quintal { min-height: 440px; }
   }
   @media (max-width: 620px) {
-    .bento { grid-template-columns: 1fr; grid-template-areas: "quintal" "acompanhe" "equipe" "acesso"; }
+    .bento { grid-template-columns: 1fr; grid-template-areas: "quintal" "acompanhe" "acesso"; }
     .bloco-reforco, .bloco-terapias { display: none; } /* no celular, menos cartões (06/12/2026) */
     .bloco-quintal { min-height: 640px; }
     /* texto mais longo (07/12/2026): escurece a foto mais cedo para o texto e as etiquetas ficarem legíveis */
-    .bloco-quintal::after { background: linear-gradient(180deg, rgb(18 39 28 / 0.3), transparent 22%, rgb(18 39 28 / 0.9) 55%); }
-    .bloco-equipe { min-height: 340px; }
+    .bloco-slides .slide-quintal::after { background: linear-gradient(180deg, rgb(18 39 28 / 0.3), transparent 22%, rgb(18 39 28 / 0.9) 55%); }
   }
 
   /* O JEITO ZEN (seção escura) */
