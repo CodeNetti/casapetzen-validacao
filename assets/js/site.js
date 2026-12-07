@@ -178,12 +178,12 @@ function simulador() {
   pc.addEventListener('change', atualizarCreche);
   $('[data-r="valor"]', pc).dataset.valor = creche[Number($('input[name="dias"]:checked', pc).value)].mensal;
 
-  // Hotel: cobrado por noite, mesmo valor para todos os portes (sem valor na config = "pelo WhatsApp")
+  // Hotel: cobrado por diária, mesmo valor para todos os portes (sem valor na config = "pelo WhatsApp")
   const ph = $('[data-painel="hotel"]', raiz);
   const noite = dados.precos.hotel.noite;
   let noites = 3;
   const saidaNoites = $('[data-noites-valor]', ph);
-  const nNoites = (n) => `${n} ${n === 1 ? 'noite' : 'noites'}`;
+  const nNoites = (n) => `${n} ${n === 1 ? 'diária' : 'diárias'}`;
   const atualizarHotel = () => {
     saidaNoites.textContent = nNoites(noites);
     if (noite) {
@@ -192,7 +192,7 @@ function simulador() {
     } else {
       escrever(ph, 'detalhe', `${nNoites(noites)} · o valor a equipe passa pelo WhatsApp`);
     }
-    $('[data-r="link"]', ph).href = linkZap(`Olá, Casa Pet Zen! Quero consultar datas e valor para o hotel: ${nNoites(noites)}.`);
+    $('[data-r="link"]', ph).href = linkZap(`Olá, Casa Pet Zen! Quero consultar a disponibilidade e o valor do hotel: ${nNoites(noites)}.`);
   };
   $$('[data-noites]', ph).forEach((b) => b.addEventListener('click', () => {
     noites = Math.min(30, Math.max(1, noites + Number(b.dataset.noites)));
