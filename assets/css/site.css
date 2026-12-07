@@ -387,8 +387,8 @@
   /* Escolhas em forma de pílula (radio/checkbox de verdade, estilizados) */
   .escolhas { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; min-width: 0; }
   .escolhas legend { margin-bottom: 0.6rem; font-weight: 700; font-size: 0.95rem; padding: 0; }
-  .escolha { position: relative; }
-  .escolha input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+  .escolha { position: relative; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .escolha input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; touch-action: manipulation; }
   .escolha span {
     display: inline-flex; align-items: center; gap: 0.45em;
     min-height: 46px;
@@ -400,7 +400,8 @@
     transition: background-color 0.2s, border-color 0.2s, transform 0.2s var(--mola);
   }
   .escolha span small { font-weight: 500; color: var(--tinta-2); }
-  .escolha input:hover + span { border-color: #CDB79A; }
+  /* hover só em mouse: no iPhone, um estilo de hover fazia o 1º toque só "passar o mouse" e exigir um 2º toque */
+  @media (hover: hover) { .escolha input:hover + span { border-color: #CDB79A; } }
   .escolha input:checked + span { background: var(--tinta); border-color: var(--tinta); color: var(--creme); }
   .escolha input:checked + span small { color: rgb(251 245 236 / 0.75); }
   .escolha input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 3px; }
@@ -448,6 +449,20 @@
     vertical-align: 0.15em; white-space: nowrap;
   }
   .acordeao .resposta > * + * { margin-top: 0.75rem; }
+  /* Pergunta em destaque (serviço novo): outra cor + selo "Novidade" */
+  .acordeao details.faq-destaque { background: var(--salvia); border: 2px solid var(--verde-folha); box-shadow: 0 12px 30px -18px rgb(30 107 58 / 0.6); }
+  .acordeao details.faq-destaque summary { color: var(--verde-folha); }
+  .acordeao details.faq-destaque summary .icone { background: var(--papel); }
+  .acordeao details.faq-destaque[open] summary > .icone { background: var(--verde-folha); color: var(--creme); }
+  .acordeao details.faq-destaque .resposta { color: var(--tinta); }
+  .acordeao details.faq-destaque .link-seta { display: inline; color: var(--verde-folha); font-weight: 750; }
+  .selo-novidade {
+    display: inline-flex; align-items: center; gap: 0.3em; margin: 0 0.5rem 0.35rem 0; padding: 0.25em 0.7em;
+    border-radius: 999px; background: var(--verde-folha); color: var(--creme);
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    vertical-align: 0.15em; white-space: nowrap;
+  }
+  .acordeao details.faq-destaque summary .selo-novidade .icone { width: 1em; height: 1em; padding: 0; border-radius: 0; background: none; color: currentColor; rotate: 0deg; }
 
   /* Modo revisão: destaca o que ainda precisa ser confirmado pela Casa Pet Zen */
   .modo-revisao [data-validar] {

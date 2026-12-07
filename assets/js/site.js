@@ -269,7 +269,7 @@ function carrossel() {
     // Primeira vista. No computador, as postagens mais novas primeiro: centraliza o cartão mais à direita
     // possível sem cortar o 1º na esquerda (a fileira enche a tela). No celular, começa no meio.
     const cartaoInicial = () => {
-      if (celular.matches) return Math.floor((itens.length - 1) / 2);
+      if (celular.matches) return 0; // no celular começa pela postagem mais recente (1º card)
       const esquerda = trilho.getBoundingClientRect().left;
       let escolhido = 0;
       for (let i = 0; i < itens.length; i++) {
@@ -421,7 +421,28 @@ function conversaoWhatsapp() {
   });
 }
 
-[cabecalho, menu, slides, simulador, carrossel, visualizador, barraAcoes, revisao, conversaoWhatsapp]
+/* ---------------------------------------------------------------------------
+   Escolhas em pílula (radio): um toque só no celular. No iPhone o 1º toque às vezes
+   só "passava o mouse" e o plano só mudava no 2º. Aqui, um toque parado (sem rolar a
+   página) já marca a opção e avisa o simulador (evento change), como faria o clique.
+   --------------------------------------------------------------------------- */
+function escolhasUmToque() {
+  let inicio = null;
+  document.addEventListener('pointerdown', (e) => {
+    inicio = e.pointerType !== 'mouse' && e.target.closest?.('.escolha') ? { x: e.clientX, y: e.clientY } : null;
+  }, { passive: true });
+  document.addEventListener('pointerup', (e) => {
+    if (!inicio) return;
+    const parado = Math.abs(e.clientX - inicio.x) < 10 && Math.abs(e.clientY - inicio.y) < 10;
+    inicio = null;
+    const input = e.target.closest?.('.escolha')?.querySelector('input[type="radio"]');
+    if (!parado || !input || input.checked || input.disabled) return;
+    input.checked = true;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, { passive: true });
+}
+
+[cabecalho, menu, slides, simulador, carrossel, visualizador, barraAcoes, revisao, conversaoWhatsapp, escolhasUmToque]
   .forEach((iniciar) => {
     try { iniciar(); } catch (erro) { console.error(`[site.js] ${iniciar.name}:`, erro); }
   });
