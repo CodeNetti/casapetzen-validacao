@@ -1,0 +1,11 @@
+{
+  "name": "Casa Pet Zen",
+  "short_name": "Pet Zen",
+  "description": "Creche e hotel para cães na Vila Romana, São Paulo",
+  "lang": "pt-BR",
+  "start_url": "index.php",
+  "display": "browser",
+  "background_color": "#FBF5EC",
+  "theme_color": "#FBF5EC",
+  "icons": [{ "src": "assets/img/marca/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
