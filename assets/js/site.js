@@ -440,6 +440,46 @@ function conversaoWhatsapp() {
 }
 
 /* ---------------------------------------------------------------------------
+   Google Analytics 4: todo clique em botão, link, pergunta do FAQ ou plano do simulador vira o
+   evento "clique_botao", com o texto do botão, a seção da página e o tipo (whatsapp, telefone,
+   rota, instagram, página, botão). No Analytics dá para ver quais são os mais e os menos clicados.
+   Só funciona no site no ar e com o ID do Analytics em inc/config.php.
+   --------------------------------------------------------------------------- */
+function rastreioCliques() {
+  if (!dados.analytics) return;
+  const regiao = (el) => el.closest('section[id]')?.id
+    || el.closest('section[aria-labelledby]')?.getAttribute('aria-labelledby').replace(/-titulo$/, '')
+    || (el.closest('.cabecalho') && 'cabecalho')
+    || (el.closest('.menu-movel') && 'menu-celular')
+    || (el.closest('.barra-acoes') && 'barra-celular')
+    || (el.closest('.zap-flutuante') && 'whatsapp-flutuante')
+    || (el.closest('.rodape') && 'rodape')
+    || 'outro';
+  const tipo = (href) => {
+    if (!href) return 'botao';
+    if (href.includes('wa.me/')) return 'whatsapp';
+    if (href.startsWith('tel:')) return 'telefone';
+    if (href.startsWith('mailto:')) return 'email';
+    if (/google\.[^/]+\/maps|maps\.app|waze/.test(href)) return 'rota';
+    if (/instagram|facebook|tiktok/.test(href)) return 'rede-social';
+    if (href.startsWith('#')) return 'ancora';
+    return /^https?:/.test(href) && !href.includes(location.host) ? 'externo' : 'pagina';
+  };
+  document.addEventListener('click', (e) => {
+    if (e.target.matches?.('input')) return; // o clique "repetido" que o rótulo manda para o radio
+    const el = e.target.closest?.('a, button, summary, label.escolha');
+    if (!el || typeof window.gtag !== 'function') return;
+    const nome = (el.dataset.rastreio || el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+    window.gtag('event', 'clique_botao', {
+      send_to: dados.analytics,
+      botao_nome: nome || '(sem texto)',
+      botao_secao: regiao(el),
+      botao_tipo: el.matches('summary') ? 'faq' : el.matches('label') ? 'simulador' : tipo(el.getAttribute('href')),
+    });
+  });
+}
+
+/* ---------------------------------------------------------------------------
    Escolhas em pílula (radio): um toque só no celular. No iPhone o 1º toque às vezes
    só "passava o mouse" e o plano só mudava no 2º. Aqui, um toque parado (sem rolar a
    página) já marca a opção e avisa o simulador (evento change), como faria o clique.
@@ -460,7 +500,7 @@ function escolhasUmToque() {
   }, { passive: true });
 }
 
-[cabecalho, menu, slides, simulador, carrossel, visualizador, barraAcoes, revisao, conversaoWhatsapp, escolhasUmToque]
+[cabecalho, menu, slides, simulador, carrossel, visualizador, barraAcoes, revisao, conversaoWhatsapp, rastreioCliques, escolhasUmToque]
   .forEach((iniciar) => {
     try { iniciar(); } catch (erro) { console.error(`[site.js] ${iniciar.name}:`, erro); }
   });
