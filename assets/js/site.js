@@ -445,6 +445,18 @@ function conversaoWhatsapp() {
    rota, instagram, página, botão). No Analytics dá para ver quais são os mais e os menos clicados.
    Só funciona no site no ar e com o ID do Analytics em inc/config.php.
    --------------------------------------------------------------------------- */
+// Cartões inteiros clicáveis (no celular o toque é menos preciso que o mouse): um toque em qualquer
+// parte do cartão age como o link/botão indicado em data-card-link (ex.: 'a.botao-primario', 'summary').
+// Cliques em links, botões e campos seguem normais; texto selecionado não dispara.
+function cartoesClicaveis() {
+  document.addEventListener('click', (ev) => {
+    const cartao = ev.target.closest('[data-card-link]');
+    if (!cartao || ev.target.closest('a, button, summary, input, select, textarea, label')) return;
+    if (String(getSelection()).trim()) return;
+    cartao.querySelector(cartao.dataset.cardLink)?.click();
+  });
+}
+
 function rastreioCliques() {
   if (!dados.analytics) return;
   const regiao = (el) => el.closest('section[id]')?.id
@@ -500,7 +512,7 @@ function escolhasUmToque() {
   }, { passive: true });
 }
 
-[cabecalho, menu, slides, simulador, carrossel, visualizador, barraAcoes, revisao, conversaoWhatsapp, rastreioCliques, escolhasUmToque]
+[cabecalho, menu, slides, simulador, carrossel, visualizador, barraAcoes, revisao, conversaoWhatsapp, rastreioCliques, escolhasUmToque, cartoesClicaveis]
   .forEach((iniciar) => {
     try { iniciar(); } catch (erro) { console.error(`[site.js] ${iniciar.name}:`, erro); }
   });

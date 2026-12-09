@@ -792,7 +792,10 @@
   .servicos-grade { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.25rem, 3vw, 2.5rem); }
   .servico {
     display: grid;
-    grid-template-rows: auto 1fr;
+    /* 09/12/2026: a foto cresce para ocupar a sobra quando o outro cartão tem mais texto (sem vão em branco embaixo) */
+    grid-template-rows: 1fr auto;
+    container-type: inline-size;
+    cursor: pointer;
     background: var(--papel);
     border-radius: var(--r-gg);
     overflow: hidden;
@@ -801,7 +804,7 @@
   }
   .servico:hover { translate: 0 -6px; box-shadow: var(--sombra-g); }
   .servico:nth-child(2) { margin-top: clamp(0rem, 5vw, 4rem); }
-  .servico-foto { aspect-ratio: 16 / 11; position: relative; }
+  .servico-foto { min-height: calc(100cqi * 11 / 16); position: relative; }
   .servico-foto .foto { position: absolute; inset: 0; transition: scale 0.8s var(--suave); }
   .servico:hover .servico-foto .foto { scale: 1.04; }
   .servico-foto .chip { position: absolute; left: 1.25rem; top: 1.25rem; box-shadow: var(--sombra-p); }
@@ -814,6 +817,9 @@
   .servico-info dd { font-family: var(--f-titulo); font-size: 1.45rem; font-weight: 560; font-variation-settings: "SOFT" 100; }
   .servico-info dd small { font-size: 0.6em; color: var(--tinta-2); }
   @media (max-width: 820px) { .servicos-grade { grid-template-columns: 1fr; } .servico:nth-child(2) { margin-top: 0; } }
+
+  /* Cartões que abrem com um toque em qualquer parte (data-card-link, assets/js/site.js) */
+  [data-card-link] { cursor: pointer; }
 
   /* BENTO "POR QUE" */
   .bento {
