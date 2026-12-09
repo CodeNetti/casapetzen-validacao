@@ -930,8 +930,16 @@
     .bento { grid-template-columns: 1fr; grid-template-areas: "quintal" "acompanhe" "acesso"; }
     .bloco-reforco, .bloco-terapias { display: none; } /* no celular, menos cartões (06/12/2026) */
     .bloco-quintal { min-height: 640px; }
-    /* texto mais longo (07/12/2026): escurece a foto mais cedo para o texto e as etiquetas ficarem legíveis */
-    .bloco-slides .slide-quintal::after { background: linear-gradient(180deg, rgb(18 39 28 / 0.3), transparent 22%, rgb(18 39 28 / 0.9) 55%); }
+    /* 09/12/2026: no celular a foto vale mais que o texto. Texto menor, só o 1º parágrafo, etiquetas compactas
+       e um verde bem mais transparente (a sombra nas letras garante a leitura sobre a foto). */
+    .bloco-slides .slide-quintal { gap: 0.55rem; }
+    .bloco-slides .slide-quintal::after { background: linear-gradient(180deg, rgb(18 39 28 / 0.25), transparent 16%, transparent 50%, rgb(18 39 28 / 0.62) 100%); }
+    .slide-quintal h3 { font-size: 1.55rem; }
+    .slide-quintal p { font-size: 0.9rem; line-height: 1.45; }
+    .slide-quintal p:nth-of-type(2) { display: none; }
+    .slide-quintal h3, .slide-quintal p { text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 2px 14px rgb(0 0 0 / 0.5); }
+    .slide-quintal .chips { gap: 0.3rem; }
+    .slide-quintal .chips .chip { font-size: 0.72rem; padding: 0.3em 0.7em; }
   }
 
   /* O JEITO ZEN (seção escura) */
